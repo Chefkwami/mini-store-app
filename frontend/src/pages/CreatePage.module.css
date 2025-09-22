@@ -1,0 +1,24 @@
+.header2 {
+    margin-top: 100px;
+    font-size: 2.4rem;
+    text-align: center;
+    margin-bottom: 50px;
+}
+
+.input {
+    width: 40%;
+    height: 35px;
+    border: 2px solid black;
+    border-radius: 4px;
+    padding: 8px;
+    margin-bottom: 20px;
+}
+
+.button {
+    padding: 10px 20px;
+    border-radius: 4px;
+    background-color: black;
+    color: white;
+    border-style: none;
+    cursor: pointer;
+}
