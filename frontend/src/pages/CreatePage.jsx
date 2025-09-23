@@ -1,7 +1,7 @@
 import React from "react";
 import styles from "../pages/CreatePage.module.css";
-import { Container, Box, Alert, Stack } from "@mui/material";
-import {useProductStore} from "../store/product"
+import { Container, Box, Alert, Snackbar } from "@mui/material";
+import { useProductStore } from "../store/product";
 
 function CreatePage() {
   const { createProduct } = useProductStore();
@@ -19,22 +19,43 @@ function CreatePage() {
 
   const handleSubmit = async (e) => {
      e.preventDefault();
-    const { success, message } = await createProduct(newProduct);
-   
-    if (!success) {
-      setAlert({ show: true, type: "error", message });
-    } else {
-      setAlert({ show: true, type: "success", message });
-      setNewProduct({ name: "", price: "", image: "" });
+     setNewProduct({name: "", price: "", image: ""})
+    try {
+     
+      const { success, message } = await createProduct(newProduct);
+      setAlert({
+        show: true,
+        type: success? "success" : "error",
+        message,
+      })
+    } catch (error) {
+      setAlert({
+        show: true,
+        type: "error",
+        message: "Something went wrong. Try again", error
+      })
     }
-      setTimeout(() => {
-    setAlert({ show: false, type: "success", message: "" });
-  }, 5000);
-};
-
+  };
 
   return (
     <Container>
+      <Box>
+        <Snackbar
+          open={alert.show}
+          autoHideDuration={4000}
+          onClose={() => setAlert({ ...alert, show: false })}
+          anchorOrigin={{ vertical: "top", horizontal: "right" }}
+        >
+          <Alert
+            onClose={() => setAlert({ ...alert, show: false })}
+            severity={alert.type}
+            variant="filled"
+            sx={{ width: "100%", marginTop: "60px" }}
+          >
+            {alert.message}
+          </Alert>
+        </Snackbar>
+      </Box>
       <h2 className={styles.header2}>Create A Product</h2>
       <form
         style={{
@@ -75,17 +96,12 @@ function CreatePage() {
           }
           className={styles.input}
         />
+       
         <button type="submit" className={styles.button}>
           Add Product
         </button>
       </form>
-      {alert.show && (
-        <Box mt={2}>
-          <Stack sx={{ width: "100%" , marginTop: "100px"}}>
-            <Alert severity={alert.type} variant="filled">{alert.message}</Alert>
-          </Stack>
-        </Box>
-      )}
+       
     </Container>
   );
 }

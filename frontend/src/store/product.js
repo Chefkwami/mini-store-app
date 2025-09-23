@@ -2,6 +2,8 @@ import { create } from "zustand";
 
 export const useProductStore = create((set) => ({
     products: [],
+
+
     setProducts: (products) => set({ products }),
     createProduct: async(newProduct) => {
         if (!newProduct.name || !newProduct.price || !newProduct.image) {
@@ -57,6 +59,36 @@ export const useProductStore = create((set) => ({
 
         } catch (error) {
             return { success: false, message: "Error deleting products", error }
+        }
+    },
+
+    updateProduct: async(pid, updatedProduct) => {
+
+        try {
+
+            const res = await fetch(`/api/products/${pid}`, {
+                method: "PUT",
+
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify(updatedProduct)
+            });
+            const data = await res.json();
+            if (!data.success) {
+                return { success: false, message: data.message };
+            }
+            set((state) => ({
+                products: state.products.map((product) => product._id === pid ? data.data : product),
+            }));
+            return {
+                success: true,
+                message: data.message
+            }
+
+        } catch (error) {
+            return { success: false, message: "Error updating products", error }
+
         }
     }
 }));
